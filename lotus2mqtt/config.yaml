@@ -1,5 +1,5 @@
 name: Lotus2MQTT (read-only)
-version: "0.1.0"
+version: "0.1.1"
 slug: lotus2mqtt
 description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Read-only.
 url: https://github.com/zivillian/lotus2mqtt

@@ -1,5 +1,5 @@
 #!/usr/bin/with-contenv bashio
-set -u
+
 OPTS=/data/options.json
 CFG=/data/lotus2mqtt.yml
 EMAIL=$(jq -r '.email // ""' $OPTS)
