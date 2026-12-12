@@ -16,7 +16,8 @@ public class RunCommand : BaseCommand
     public int Intervall { get; set; }
 
     // Read-only build for Home Assistant: the car is never sent commands.
-    private const bool EnableCommands = false;
+    // Only the climate command can be switched on (add-on option allow_climate); everything else stays off.
+    private static readonly bool EnableCommands = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CLIMATE") == "true";
 
     // Calls to the Lotus cloud are made one at a time: the poll loop and the
     // MQTT commands share one HttpClient whose token header can change.
@@ -314,6 +315,10 @@ public class RunCommand : BaseCommand
             case "raw":
                 return null; // removed in the add-on: arbitrary telematics requests are too risky
             case "steering_wheel_heat":
+            case "seat_heat_driver":
+            case "seat_heat_passenger":
+                return null; // off in the add-on: only climate is allowed
+            case "steering_wheel_heat_disabled":
             {
                 var on = payload.Equals("ON", StringComparison.OrdinalIgnoreCase) || payload == "1";
                 var off = payload.Equals("OFF", StringComparison.OrdinalIgnoreCase) || payload == "0";
@@ -337,8 +342,7 @@ public class RunCommand : BaseCommand
                 temp = Math.Round(temp * 2) / 2;
                 return Rce2("start", 15, ("rce.conditioner", "1"), ("rce.temp", temp.ToString("0.0", CultureInfo.InvariantCulture)));
             }
-            case "seat_heat_driver":
-            case "seat_heat_passenger":
+            case "seat_heat_disabled":
             {
                 if (!int.TryParse(payload, out var level) || level < 0 || level > 3) return null;
                 var seat = name == "seat_heat_driver" ? "front-left" : "front-right";
@@ -391,7 +395,7 @@ public class RunCommand : BaseCommand
         }
 
         var subscribe = new MqttClientSubscribeOptionsBuilder()
-            .WithTopicFilter("lotus/+/cmd/+")
+            .WithTopicFilter("lotus/+/cmd/climate")
             .Build();
 
         client.DisconnectedAsync += async e =>
@@ -430,7 +434,7 @@ public class RunCommand : BaseCommand
         await client.ConnectAsync(builder.Build(), cancellationToken);
         if (!EnableCommands)
         {
-            Log.LogWarning("read-only: remote commands are off");
+            Log.LogWarning("read-only: remote commands are off (allow_climate is false)");
             return client;
         }
         var subscribed = await client.SubscribeAsync(subscribe, cancellationToken);

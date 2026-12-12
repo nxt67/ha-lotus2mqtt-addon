@@ -16,6 +16,7 @@ EMAIL=$(jq -r '.email // ""' $OPTS)
 CAPTCHA=$(jq -r '.captcha // ""' $OPTS)
 CODE=$(jq -r '.code // ""' $OPTS)
 INTERVAL=$(jq -r '.interval // 60' $OPTS)
+export LOTUS_ALLOW_CLIMATE=$(jq -r 'if has("allow_climate") then .allow_climate else true end' $OPTS)
 note "options: email set=$([ -n "$EMAIL" ] && echo yes || echo no), captcha set=$([ -n "$CAPTCHA" ] && echo yes || echo no), code set=$([ -n "$CODE" ] && echo yes || echo no)"
 
 export MQTT_HOST=$(bashio::services mqtt "host")

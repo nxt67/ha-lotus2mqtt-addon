@@ -1,7 +1,7 @@
-name: Lotus2MQTT (read-only)
-version: "0.1.3"
+name: Lotus2MQTT (status + climate)
+version: "0.2.0"
 slug: lotus2mqtt
-description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Read-only.
+description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Can start and stop climate (option allow_climate); no other commands.
 url: https://github.com/zivillian/lotus2mqtt
 arch:
   - amd64
@@ -17,8 +17,10 @@ options:
   captcha: ""
   code: ""
   interval: 60
+  allow_climate: true
 schema:
   email: email?
   captcha: str?
   code: str?
   interval: int(30,3600)
+  allow_climate: bool
