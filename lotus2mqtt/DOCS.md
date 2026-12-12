@@ -1,9 +1,9 @@
-# Lotus2MQTT (status + climate)
+# Lotus2MQTT (status + comfort)
 
 Publishes your Lotus Eletre's status from the Lotus cloud to MQTT (`lotus/<VIN>/...`).
-This build reads the car's status. The only command it can send is climate on/off (MQTT topic `lotus/<VIN>/cmd/climate`, payload `ON`, `OFF` or a temperature 16-28; runs 15 minutes), and only while the `allow_climate` option is on. Seat, steering-wheel and raw commands are removed.
+This build reads the car's status. It can send comfort commands only, and only while the `allow_climate` option is on: `lotus/<VIN>/cmd/climate` (`ON`, `OFF` or 16-28; runs 15 minutes), `cmd/seat_heat_driver` and `cmd/seat_heat_passenger` (0-3), `cmd/steering_wheel_heat` (`ON`/`OFF`). The raw command is removed.
 
-Based on zivillian/lotus2mqtt (MIT) with the fixes from YvesHese/lotus2mqtt, with all remote commands except climate removed
+Based on zivillian/lotus2mqtt (MIT) with the fixes from YvesHese/lotus2mqtt, with the raw command removed
 and a sign-in that works without a terminal.
 
 ## Sign in
