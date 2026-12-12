@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net.Http.Json;
 
 namespace lotus2mqtt.LotusApi;
@@ -17,6 +17,13 @@ public class LotuscarsClient
     {
         var response = await _client.PostAsJsonAsync("cidpsso/captcha/v3/getCaptcha", request, cancellationToken);
         await CheckResponseAsync(response, cancellationToken);
+    }
+
+    public async Task<(int Status, string Body)> GetCaptchaRawAsync(GetCaptchaRequest request, CancellationToken cancellationToken)
+    {
+        var response = await _client.PostAsJsonAsync("cidpsso/captcha/v3/getCaptcha", request, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        return ((int)response.StatusCode, body);
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
