@@ -1,5 +1,5 @@
 name: Lotus2MQTT (status + climate)
-version: "0.2.0"
+version: "0.2.1"
 slug: lotus2mqtt
 description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Can start and stop climate (option allow_climate); no other commands.
 url: https://github.com/zivillian/lotus2mqtt

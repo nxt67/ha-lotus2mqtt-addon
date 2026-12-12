@@ -42,7 +42,18 @@ public class HeadlessLoginCommand : BaseCommand
     {
         await InitAsync(cancellationToken);
 
-        if (await CheckTokenAsync(cancellationToken))
+        // A different email in the options means a different Lotus account: forget the saved sign-in.
+        var saved = Config.Account.Email;
+        if (!String.IsNullOrWhiteSpace(Email) && !String.IsNullOrWhiteSpace(saved)
+            && !String.Equals(saved.Trim(), Email.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            Say("lotus2mqtt: email changed, signing in again with the new account");
+            Config.Account.Token = null;
+            Config.Account.AccessToken = null;
+            Config.Account.RefreshToken = null;
+        }
+
+        if (!String.IsNullOrEmpty(Config.Account.Token) && await CheckTokenAsync(cancellationToken))
         {
             if (!await CheckAccessTokenAsync(cancellationToken))
                 await GetAuthTokenAsync(cancellationToken);
