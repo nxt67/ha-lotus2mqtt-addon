@@ -31,8 +31,8 @@ rc=$?
 if [ $rc -ne 0 ]; then
   wait_forever "Waiting for sign-in (step $rc). Change the configuration and restart the add-on."
 fi
-note "Signed in. Polling Lotus every ${INTERVAL}s (read-only)"
-bashio::log.info "Polling Lotus every ${INTERVAL}s (read-only)"
+note "Signed in. Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE})"
+bashio::log.info "Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE})"
 /app/lotus2mqtt run -c "$CFG" -i "$INTERVAL"
 rc=$?
 note "lotus2mqtt stopped (exit $rc); restarting in 60s"
