@@ -23,7 +23,7 @@ public class RunCommand : BaseCommand
     // Nucu1973/ha-lotus2mqtt-addon, tested on an Eletre 13 Dec 2026. No charging start/stop.
     private static readonly bool EnableChargeLimit = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CHARGE_LIMIT") == "true";
     // Charging start/stop only with the add-on option allow_charging (Dave, 16 Dec 2026). Same source;
-    // not yet tested on a car there.
+    // tested on an Eletre 16 Dec 2026 (start and stop both work).
     private static readonly bool EnableCharging = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CHARGING") == "true";
     private static readonly bool EnableCommands = EnableComfort || EnableChargeLimit || EnableCharging;
 
