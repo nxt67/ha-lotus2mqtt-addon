@@ -18,7 +18,11 @@ public class RunCommand : BaseCommand
 
     // Home Assistant add-on: comfort commands (climate, seat heating, steering-wheel heating)
     // are on only with the add-on option allow_climate; raw commands are removed.
-    private static readonly bool EnableCommands = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CLIMATE") == "true";
+    private static readonly bool EnableComfort = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CLIMATE") == "true";
+    // Charge limit (50-100 %) only with the add-on option allow_charge_limit. Command from
+    // Nucu1973/ha-lotus2mqtt-addon, tested on an Eletre 13 Dec 2026. No charging start/stop.
+    private static readonly bool EnableChargeLimit = Environment.GetEnvironmentVariable("LOTUS_ALLOW_CHARGE_LIMIT") == "true";
+    private static readonly bool EnableCommands = EnableComfort || EnableChargeLimit;
 
     // Calls to the Lotus cloud are made one at a time: the poll loop and the
     // MQTT commands share one HttpClient whose token header can change.
@@ -216,6 +220,7 @@ public class RunCommand : BaseCommand
     // lotus/<vin>/cmd/seat_heat_driver      0 | 1 | 2 | 3
     // lotus/<vin>/cmd/seat_heat_passenger   0 | 1 | 2 | 3
     // lotus/<vin>/cmd/climate               OFF | ON | 16-28 (target temperature, ON = 22 °C)
+    // lotus/<vin>/cmd/charge_limit          50-100 (percent; option allow_charge_limit)
     // lotus/<vin>/cmd/raw                   full JSON body for remote-control/vehicle/telematics
     //                                       (timestamp, timeStamp and userId are filled in when missing);
     //                                       (removed in the Home Assistant add-on: always refused)
@@ -283,13 +288,16 @@ public class RunCommand : BaseCommand
         try
         {
             var rawRefused = name == "raw";
-            var body = rawRefused ? null : BuildCommand(name, payload);
+            var groupOff = name == "charge_limit" ? !EnableChargeLimit : !EnableComfort;
+            var body = rawRefused || groupOff ? null : BuildCommand(name, payload);
             if (body is null)
             {
                 result["success"] = false;
                 result["message"] = rawRefused
                     ? "raw commands are removed in the Home Assistant add-on"
-                    : "unknown command or payload";
+                    : groupOff
+                        ? (name == "charge_limit" ? "charge limit is off (add-on option allow_charge_limit)" : "comfort commands are off (add-on option allow_climate)")
+                        : "unknown command or payload";
             }
             else
             {
@@ -518,12 +526,21 @@ public class RunCommand : BaseCommand
                 var seat = name == "seat_heat_driver" ? "front-left" : "front-right";
                 return Rce2(level > 0 ? "start" : "stop", RunDuration, ("rce.level", level.ToString(CultureInfo.InvariantCulture)), ("rce.heat", seat));
             }
+            case "charge_limit":
+            {
+                // 50-100 %, sent as tenths of a percent with rcs operation 4.
+                if (!int.TryParse(payload, out var percent) || percent < 50 || percent > 100) return null;
+                return Service("rcs", "start", 6, ("soc", (percent * 10).ToString(CultureInfo.InvariantCulture)), ("operation", "4"), ("rcs.setting", "1"));
+            }
             default:
                 return null;
         }
     }
 
     private static JsonObject Rce2(string command, int duration, params (string Key, string Value)[] parameters)
+        => Service("RCE_2", command, duration, parameters);
+
+    private static JsonObject Service(string serviceId, string command, int duration, params (string Key, string Value)[] parameters)
     {
         var list = new JsonArray();
         foreach (var (key, value) in parameters)
@@ -541,7 +558,7 @@ public class RunCommand : BaseCommand
                 ["occurs"] = 1,
                 ["recurrentOperation"] = false,
             },
-            ["serviceId"] = "RCE_2",
+            ["serviceId"] = serviceId,
             ["serviceParameters"] = list,
         };
     }
@@ -604,7 +621,7 @@ public class RunCommand : BaseCommand
         await client.ConnectAsync(builder.Build(), cancellationToken);
         if (!EnableCommands)
         {
-            Log.LogWarning("read-only: remote commands are off (allow_climate is false)");
+            Log.LogWarning("read-only: remote commands are off (allow_climate and allow_charge_limit are false)");
             return client;
         }
         var subscribed = await client.SubscribeAsync(subscribe, cancellationToken);
