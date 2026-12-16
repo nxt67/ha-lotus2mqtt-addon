@@ -18,6 +18,7 @@ CODE=$(jq -r '.code // ""' $OPTS)
 INTERVAL=$(jq -r '.interval // 60' $OPTS)
 export LOTUS_ALLOW_CLIMATE=$(jq -r 'if has("allow_climate") then .allow_climate else true end' $OPTS)
 export LOTUS_ALLOW_CHARGE_LIMIT=$(jq -r 'if has("allow_charge_limit") then .allow_charge_limit else true end' $OPTS)
+export LOTUS_ALLOW_CHARGING=$(jq -r 'if has("allow_charging") then .allow_charging else true end' $OPTS)
 note "options: email set=$([ -n "$EMAIL" ] && echo yes || echo no), captcha set=$([ -n "$CAPTCHA" ] && echo yes || echo no), code set=$([ -n "$CODE" ] && echo yes || echo no)"
 
 export MQTT_HOST=$(bashio::services mqtt "host")
@@ -32,8 +33,8 @@ rc=$?
 if [ $rc -ne 0 ]; then
   wait_forever "Waiting for sign-in (step $rc). Change the configuration and restart the add-on."
 fi
-note "Signed in. Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, charge limit: ${LOTUS_ALLOW_CHARGE_LIMIT})"
-bashio::log.info "Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, charge limit: ${LOTUS_ALLOW_CHARGE_LIMIT})"
+note "Signed in. Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, charge limit: ${LOTUS_ALLOW_CHARGE_LIMIT}, charging start/stop: ${LOTUS_ALLOW_CHARGING})"
+bashio::log.info "Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, charge limit: ${LOTUS_ALLOW_CHARGE_LIMIT}, charging start/stop: ${LOTUS_ALLOW_CHARGING})"
 /app/lotus2mqtt run -c "$CFG" -i "$INTERVAL"
 rc=$?
 note "lotus2mqtt stopped (exit $rc); restarting in 60s"
